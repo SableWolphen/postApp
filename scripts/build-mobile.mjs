@@ -9,8 +9,8 @@ let entry=(await fs.readFile('index.html','utf8')).replace(/ *<aside class="prev
 const server=process.env.CRADLEFOLK_SERVER;
 if(server){
  const url=new URL(server);
- if(url.protocol!=='https:'||url.origin!==server)throw Error('Set CRADLEFOLK_SERVER to an HTTPS origin without a trailing slash.');
- entry=entry.replace('<head>','<head>\n  <meta name="family-server" content="'+url.origin+'">').replace("connect-src 'self'", "connect-src 'self' "+url.origin);
+ if(url.protocol!=='https:'||url.search||url.hash||server.endsWith('/')||url.origin+url.pathname!==server)throw Error('Set CRADLEFOLK_SERVER to an HTTPS address without a trailing slash.');
+ entry=entry.replace('<head>','<head>\n  <meta name="family-server" content="'+server+'">').replace("connect-src 'self'", "connect-src 'self' "+url.origin);
 }
 if(entry.includes('preview-tools'))throw new Error('The bundled app must not link to the browser-only gallery.');
 await fs.rm('www',{force:true,recursive:true});

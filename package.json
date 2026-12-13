@@ -16,7 +16,9 @@
     "dev": "node server/node.mjs",
     "start": "node server/node.mjs",
     "build:site": "node scripts/build-worker.mjs",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "build:pages": "node scripts/build-mobile.mjs && node -e \"require('fs').writeFileSync('www/.nojekyll','')\"",
+    "build:supabase": "node scripts/build-supabase.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.0",
+    "@electric-sql/pglite": "^0.3.15",
     "@resvg/resvg-js": "2.6.2",
     "drizzle-kit": "0.31.10",
     "drizzle-orm": "0.45.2",

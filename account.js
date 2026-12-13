@@ -5,6 +5,10 @@ const Account=(()=>{
  const isApp=!!window.Capacitor?.isNativePlatform?.();
  const preview=/^#(welcome|mom|father|dad|check|baby|together|handoff|backup|village|ask|helper|clients|doula|recap|schedule|messages|practice|setup|journal|help|private|visit|memories)$/.test(window.location.hash);
  let mode=(isApp&&!endpoint)||location.protocol==='file:'?'local':'connecting',signedIn=false,secret='',vault=null;
+ // On the hosted website the sign-in lives in this browser tab only, so a reload keeps you signed in.
+ const KEY='cradlefolk-session',web=!!endpoint&&!isApp;
+ const keep=v=>{try{if(web)v?sessionStorage.setItem(KEY,v):sessionStorage.removeItem(KEY)}catch{}return v};
+ try{if(web)secret=sessionStorage.getItem(KEY)||''}catch{}
  let home='',version=0,homes=[],busy=false,invitation=null,sessionId=0,offline=false,activity=Date.now(),codeToCopy='';
  const live=()=>!!(home||vault);
  const roleName=v=>({a:'Household owner',b:'Co-parent',d:'Doula',parent:'Co-parent',doula:'Doula',helper:'Family helper'})[v]||'Family helper';
@@ -21,7 +25,7 @@ const Account=(()=>{
  const locationInfo=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
  function alertUser(e){
   if(e.status===401||e.status===403&&home){
-   clear();signedIn=e.status!==401;homes=[];if(!signedIn)secret='';render();
+   clear();signedIn=e.status!==401;homes=[];if(!signedIn)secret=keep('');render();
    if(signedIn)refreshHomes().catch(()=>{});
    say(signedIn?'Access changed. Reopen your household to continue.':'Sign in again to continue.');return;
   }
@@ -221,7 +225,7 @@ const Account=(()=>{
   switch(key){
    case 'cfAuth':{
     const r=await request(id,{login:data.login,pass:data.pass,recovery:data.recovery});
-    signedIn=true;secret=r.secret||'';closeSheet();
+    signedIn=true;secret=keep(r.secret||'');closeSheet();
     if(r.recovery)displayCode(r.recovery,true);
     return refreshHomes();
    }
@@ -246,7 +250,7 @@ const Account=(()=>{
    case 'cfErase':await DeviceVault.replace(vault?.record||await DeviceVault.read(),null);break;
    case 'cfDestroy':await update('destroy',data);break;
    case 'cfLeave':await update('leave',data);break;
-   case 'cfCloseAccount':await request('deleteAccount',data);secret='';signedIn=false;break;
+   case 'cfCloseAccount':await request('deleteAccount',data);secret=keep('');signedIn=false;break;
    case 'cfExport':await download(S,'cradlefolk-'+M.day());closeSheet();return;
    default:throw Error('Choose an available action.');
   }
@@ -281,7 +285,7 @@ const Account=(()=>{
    case 'cfLeave':remove(self(),true);break;
    case 'cfRevoke':perform(async()=>{apply(await update('revoke',{id}));invitations()});break;
    case 'cfInvitations':invitations();break;
-   case 'cfLogout':perform(async()=>{await request('logout');signedIn=false;secret='';homes=[];clear();render()});break;
+   case 'cfLogout':perform(async()=>{await request('logout');signedIn=false;secret=keep('');homes=[];clear();render()});break;
    case 'cfHome':clear();homes=[];render();if(signedIn)perform(refreshHomes);break;
    case 'invite':invite('helper');break;
    case 'partner':invite('parent');break;
