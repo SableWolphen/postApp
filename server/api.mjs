@@ -42,7 +42,7 @@ async function execute(db,account,op,d){
  const row=joining?await sql('SELECT version,data FROM households WHERE id=?',home).first():
   await sql('SELECT h.version,h.data,m.slot FROM households h JOIN members m ON h.id=m.home WHERE h.id=? AND m.account=?',home,account).first();
  if(joining)requireValue(row&&/^[0-9a-f]{20}-[0-9a-f]{32}$/.test(code),missing);
- else permit(row);
+ else permit(row&&(!d.expectedSlot||d.expectedSlot===row.slot));
  const version=row.version;
  if(op==='read'&&d.version===version)return {same:true,version};
  let slot=row.slot;

@@ -130,3 +130,10 @@ test('standalone registration, recovery, session revocation and account deletion
  assert.equal((await call('login',details)).status,400);
  assert.equal((await call('deleteAccount',{confirm:'DELETE'},reset.headers.get('set-cookie'))).status,200);
 });
+test('a tab left open across two sign-ins cannot write as another family member',async t=>{
+ const {db,add,read}=await setup(t);
+ const {home,version}=await add('other','parent');
+ await assert.rejects(execute(db,'other','change',{home,version,expectedSlot:'a',command:{key:'note',data:{title:'Wrong tab',text:'Private'}}}),e=>e.status===403);
+ await assert.rejects(execute(db,'other','read',{home,version,expectedSlot:'a'}),e=>e.status===403);
+ assert.equal((await read('other')).state.personal.b.notes.length,0);
+});

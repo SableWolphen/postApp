@@ -12,6 +12,23 @@ run(existsSync(platform)?'sync':'add');
 // Apply the same symbol at native sizes, including adaptive foreground masks.
 if(platform==='ios'){
  const base='ios/App/App/Assets.xcassets';
+ const project='ios/App/App.xcodeproj/project.pbxproj';
+ copyFileSync('scripts/PrivacyInfo.xcprivacy','ios/App/App/PrivacyInfo.xcprivacy');
+ const source=readFileSync(project,'utf8');
+ if(!source.includes('PrivacyInfo.xcprivacy')){
+  // Mirror the resource entries in the generated App target, leaving developer settings intact.
+  let added=0;
+  const updated=source.replace(/^.*Assets\.xcassets.*$/gm,line=>{
+   added++;
+   const entry=line.replaceAll('Assets.xcassets','PrivacyInfo.xcprivacy')
+    .replaceAll('504EC30E1FED79650016851F','CFA100000000000000000001')
+    .replaceAll('504EC30F1FED79650016851F','CFA100000000000000000002')
+    .replace('folder.assetcatalog','text.xml');
+   return line+'\n'+entry;
+  });
+  if(added!==4||!updated.includes('CFA100000000000000000002'))throw Error('Check Xcode template resources before building.');
+  writeFileSync(project,updated);
+ }
  copyFileSync('www/mobile/icon.png',`${base}/AppIcon.appiconset/AppIcon-512@2x.png`);
  const splash=icon(2732,2732,.15);
  const dir=`${base}/Splash.imageset`;

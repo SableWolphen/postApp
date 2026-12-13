@@ -172,6 +172,7 @@ const Account=(()=>{
  }
  async function download(data,name){
   const file=new File([JSON.stringify(data)],name+'.json',{type:'application/json'});
+  if(isApp&&window.saveCradlefolkFile)return window.saveCradlefolkFile(file);
   if(navigator.canShare?.({files:[file]})){
    try{await navigator.share({files:[file],title:'Cradlefolk'})}catch(e){if(e.name!=='AbortError')throw e}
    return;
@@ -195,7 +196,7 @@ const Account=(()=>{
    throw Error('Choose a smaller photo.');
   }finally{bitmap.close()}
  }
- const update=(op,fields={})=>request(op,{...fields,home,version});
+ const update=(op,fields={})=>request(op,{...fields,home,version,expectedSlot:self()});
  async function save(key,id,more,data={}){
   if(key==='memory')data.photo=await preparePhoto(data.photo);
   const command={key,id,more,data};
@@ -274,7 +275,7 @@ const Account=(()=>{
    case 'cfInfo':privacyInfo();break;
    case 'cfCode':case 'clientNew':inspect();break;
    case 'cfOpen':perform(async()=>apply(await request('read',{home:id}),true));break;
-   case 'cfRefresh':perform(async()=>{const r=await request('read',{home});closeSheet();offline=false;apply(r);say('Up to date')});break;
+   case 'cfRefresh':perform(async()=>{const r=await request('read',{home,expectedSlot:self()});closeSheet();offline=false;apply(r);say('Up to date')});break;
    case 'cfCopy':perform(async()=>{try{await navigator.clipboard.writeText(codeToCopy);sheet.querySelector('[data-act=cfCopy]').textContent='Copied'}catch{throw Error('Select the code and copy it manually.')}});break;
    case 'cfDestroy':case 'cfErase':case 'cfCloseAccount':confirmDelete(key);break;
    case 'cfLeave':remove(self(),true);break;
@@ -321,7 +322,7 @@ const Account=(()=>{
   for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>{activity=Date.now()});
   const refresh=()=>{
    if(busy)return;
-   if(live()&&Date.now()-activity>15*60000){clear();render();say('Space closed after inactivity.');return}
+   if(live()&&Date.now()-activity>15*60000){clear();homes=[];render();if(signedIn)perform(refreshHomes);say('Space closed after inactivity.');return}
    sync();
   };
   setInterval(refresh,18000);

@@ -31,10 +31,10 @@ jobs:
     env:
       CAPACITOR_TELEMETRY_DISABLED: 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
@@ -43,7 +43,7 @@ jobs:
       - run: npm run build:site
       - run: npm run ${{ matrix.platform }}
       - if: matrix.platform == 'android'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -51,7 +51,7 @@ jobs:
         name: Build device-only debug APK
         working-directory: android
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
           bash gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../Cradlefolk-debug.apk
       - if: matrix.platform == 'ios'
@@ -61,7 +61,7 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
           ditto -c -k --keepParent out/Build/Products/Debug-iphonesimulator/App.app Cradlefolk-simulator.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Cradlefolk-${{ matrix.platform }}-beta
           path: |

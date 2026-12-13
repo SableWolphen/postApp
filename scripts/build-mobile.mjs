@@ -16,6 +16,9 @@ if(entry.includes('preview-tools'))throw new Error('The bundled app must not lin
 await fs.rm('www',{force:true,recursive:true});
 for(const folder of ['mobile','art','fonts'])await fs.mkdir(`www/${folder}`,{recursive:true});
 for(const path of files)await fs.copyFile(path,`www/${path}`);
+const {build}=await import('esbuild');
+await build({entryPoints:['scripts/phone-export.mjs'],outfile:'www/phone-export.js',format:'iife',bundle:true,platform:'browser',target:'es2021'});
+entry=entry.replace('<script defer src="account.js">','<script defer src="phone-export.js"></script>\n  <script defer src="account.js">');
 await fs.writeFile('www/index.html',entry);
 await fs.writeFile('www/mobile/icon.png',icon(1024));
-console.log(`Built ${files.length+2} local app resources in www.`);
+console.log(`Built ${files.length+3} local app resources in www.`);

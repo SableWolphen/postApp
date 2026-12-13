@@ -59,7 +59,7 @@ const CradleMobile=(()=>{
   const routes={today:dashboard,me:mePage,baby:babyPage,us:usPage,village:villagePage};
   root.innerHTML=launching?welcome():pro()?professional():parent()?routes[page]():helperPage();
   $('#foot').innerHTML=launching?'':`<nav class="nav" aria-label="Main">${nav.map(([k,t])=>
-   act('nav:'+k,icon(k)+`<span>${t}</span>`,'navitem',k===page?'aria-current="page"':'')).join('')}</nav>`;
+   act('nav:'+k,icon(k)+`<span>${localOnly()&&k==='us'?'Plan':t}</span>`,'navitem',k===page?'aria-current="page"':'')).join('')}</nav>`;
  }
  function handle(key){
   if(key!=='launch')return false;
