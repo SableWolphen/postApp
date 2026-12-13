@@ -1,0 +1,71 @@
+name: Cradlefolk mobile beta
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Test and build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-latest
+          - platform: ios
+            runner: macos-latest
+    env:
+      CAPACITOR_TELEMETRY_DISABLED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:site
+      - run: npm run ${{ matrix.platform }}
+      - if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: matrix.platform == 'android'
+        name: Build device-only debug APK
+        working-directory: android
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37"
+          bash gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Cradlefolk-debug.apk
+      - if: matrix.platform == 'ios'
+        name: Build for iOS Simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent out/Build/Products/Debug-iphonesimulator/App.app Cradlefolk-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cradlefolk-${{ matrix.platform }}-beta
+          path: |
+            Cradlefolk-debug.apk
+            Cradlefolk-simulator.zip
+          if-no-files-found: error
+          retention-days: 14
