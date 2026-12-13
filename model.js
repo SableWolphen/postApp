@@ -1,5 +1,5 @@
 'use strict';
-const PostApp = (() => {
+const Cradlefolk = (() => {
  const paths={
    'Vaginal birth':['Recovery & comfort','What changes or discomforts do you want to discuss with your care team?','A quiet morning','Could someone handle breakfast or take a visitor shift?'],
    'C-section':['Recovery after surgery','Keep your discharge instructions handy. What would you like to ask about your incision or activity at your next visit?','An easier evening','Who can bring a meal or help with laundry?'],
@@ -12,8 +12,15 @@ const PostApp = (() => {
  const logs={Feed:['feed','peach'],Diaper:['diaper','green'],Sleep:['moon','lilac'],Pump:['pump','gold'],Growth:['growth','blue']};
  const asks={'An hour to rest':['moon','Could you come over for an hour so I can rest? Let’s agree in person before you take over.'],'Dinner at the door':['meal','Could you drop off dinner and text me? Please skip the doorbell.'],'Someone to talk to':['chat','Could we have a short, friendly call this evening?'],'A load of laundry':['today','Could you help with a load of laundry?'],'Help with errands':['work','Could you pick up a few groceries?'],'Time with the older kids':['star','Could you spend a little time with the older kids?']};
  const pad=n=>String(n).padStart(2,'0');
- function day(offset=0,from=new Date()){const d=new Date(from);d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
- function stamp(input=new Date()){const date=new Date(input);return day(0,date)+'T'+pad(date.getHours())+':'+pad(date.getMinutes())}
+ function zoned(input){
+   const t=new Date(input);
+   if(!Cradlefolk.zone)return t;
+   const fields=new Intl.DateTimeFormat('sv-SE',{timeZone:Cradlefolk.zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(t);
+   const x=Object.fromEntries(fields.map(a=>[a.type,a.value]));
+   return new Date(+x.year,+x.month-1,+x.day,+x.hour,+x.minute);
+ }
+ function day(offset=0,from){const d=from===undefined?zoned(Date.now()):new Date(from);d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+ function stamp(input=new Date()){const date=zoned(input);return day(0,date)+'T'+pad(date.getHours())+':'+pad(date.getMinutes())}
  function personal(path){return {path,checks:[],notes:[],questions:[],pumps:[],care:[],share:null,hidden:false}}
  function create(example=true){
    const now=Date.now(),ago=m=>stamp(now-m*60000),date=day();
@@ -104,6 +111,6 @@ const PostApp = (() => {
    p.share=share&&s.parentB?{mood:item.mood,need:item.need,day:day()}:null;
  }
  function myLogs(s,key){return [...s.activity,...s.personal[key].pumps].sort((a,b)=>b.time.localeCompare(a.time)||b.id-a.id)}
- return {create,paths,asks,logs,day,stamp,family,isParent,allowed,viewers,pending,setRequest,addRequest,setShift,disconnect,checkin,myLogs};
+ return {create,personal,paths,asks,logs,day,stamp,family,isParent,allowed,viewers,pending,setRequest,addRequest,setShift,disconnect,checkin,myLogs};
 })();
-if(typeof module!=='undefined')module.exports=PostApp;
+if(typeof module!=='undefined')module.exports=Cradlefolk;

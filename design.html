@@ -2,33 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PostApp · Phone gallery</title>
+<title>Cradlefolk · Phone gallery</title>
 <link rel="icon" href="art/heart.svg" type="image/svg+xml">
 <link rel="stylesheet" href="ui.css">
-<style>
-body{background:#e8eee7;padding:14px 3vw 10px}
-header, section {width:100%;max-width:1320px;margin:auto}
-header, h1, nav,article {display:flex;align-items:center}
-header {justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
-h1 {gap:7px;font-size:1.65rem}h1 img{width:31px}
-nav {gap:2px;flex-wrap:wrap}
-nav button,header a {font-size:.88rem;padding:10px;color:var(--accent);border-radius:13px}
-nav button[aria-pressed="true"]{background:var(--primary);color:var(--action)}
-nav button:hover {text-decoration:underline}
-header a {background:var(--paper);text-decoration:none}
-section {display:grid;gap:22px;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 auto}
-section[hidden]{display:none}
-article {flex-direction:column;gap:8px}
-h2 {font:700 .925rem DM,sans-serif;letter-spacing:.008em;margin-top:10px}
-iframe {background:#faf9f5;width:100%;max-width:404px;height:clamp(590px,calc(100dvh - 151px),856px);border:6px solid #1b3933;border-radius:32px;box-shadow:0 12px 25px #13353015}
-body>p {font-size:.84rem;text-align:center;max-width:50rem;margin:13px auto 0}
-@media(max-width:1070px){section{grid-template-columns:repeat(2,minmax(0,1fr))}nav{order:1;width:100%}iframe{height:790px}}
-@media(max-width:720px){section{grid-template-columns:1fr;gap:6px}iframe{height:740px}nav button{padding-inline:9px}}
-</style>
+<link rel="stylesheet" href="design.css">
 </head>
 <body>
 <header>
-<h1><img src="art/heart.svg" alt="">PostApp</h1>
+<h1><img src="art/heart.svg" alt="">Cradlefolk</h1>
 <nav aria-label="Screen groups"><button id="b0" aria-pressed="true" aria-controls="g0">Start</button><button id="b1" aria-pressed="false" aria-controls="g1">Care</button><button id="b2" aria-pressed="false" aria-controls="g2">Handoffs</button><button id="b3" aria-pressed="false" aria-controls="g3">Support</button><button id="b4" aria-pressed="false" aria-controls="g4">Doula</button><button id="b5" aria-pressed="false" aria-controls="g5">Practice</button><button id="b6" aria-pressed="false" aria-controls="g6">Personal</button></nav>
 <a href="index.html">Open app</a>
 </header>
@@ -68,14 +49,6 @@ body>p {font-size:.84rem;text-align:center;max-width:50rem;margin:13px auto 0}
 <article><h2>Urgent help</h2><iframe title="Urgent help" loading="lazy" src="index.html#help"></iframe></article>
 </section>
 <p>Each phone has its own sample family. Switch roles in one phone to see both sides of a request. <a href="website.html">Desktop website</a></p>
-<script>
-const buttons=document.querySelectorAll('nav button');
-buttons.forEach(button=>button.addEventListener('click',()=>{
- for(const b of buttons){
-  b.setAttribute('aria-pressed',String(b===button));
-  document.getElementById(b.getAttribute('aria-controls')).hidden=b!==button;
- }
-}));
-</script>
+<script defer src="gallery.js"></script>
 </body>
 </html>

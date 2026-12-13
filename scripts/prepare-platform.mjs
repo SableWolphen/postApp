@@ -31,4 +31,4 @@ if(platform==='ios'){
  writeFileSync(`${res}/values/ic_launcher_background.xml`,
   '<resources><color name="ic_launcher_background">#FFF4E1</color></resources>\n');
 }
-console.log(`PostApp is ready to open in ${platform==='ios'?'Xcode':'Android Studio'}.`);
+console.log(`Cradlefolk is ready to open in ${platform==='ios'?'Xcode':'Android Studio'}.`);

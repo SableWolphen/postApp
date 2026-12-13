@@ -1,0 +1,24 @@
+{
+  "name": "Cradlefolk",
+  "short_name": "Cradlefolk",
+  "description": "Postpartum support for the people caring for a new baby.",
+  "id": "./",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "scope": "./",
+  "background_color": "#faf9f5",
+  "theme_color": "#205c4f",
+  "icons": [
+    {
+      "src": "mobile/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "mobile/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

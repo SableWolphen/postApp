@@ -6,18 +6,23 @@
   <meta name="theme-color" content="#fcfaf6">
   <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="PostApp mobile demo for parents, doulas and helpers. Sample data only.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; font-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
-  <title>PostApp</title>
+  <meta name="description" content="Cradlefolk postpartum care for parents, doulas and helpers.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; font-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Cradlefolk</title>
   <link rel="icon" href="art/heart.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="mobile/icon.png">
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="mobile/compact.css">
   <link rel="stylesheet" href="mobile/phone.css">
   <link rel="stylesheet" href="mobile/app.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="manifest" href="manifest.webmanifest">
   <script defer src="model.js"></script>
   <script defer src="icons.js"></script>
   <script defer src="mobile/screens.js"></script>
+  <script defer src="family.js"></script>
+  <script defer src="vault.js"></script>
+  <script defer src="account.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body class="app">
@@ -25,7 +30,7 @@
   <aside class="preview-tools"><a href="design.html">Design gallery</a><a href="website.html">Desktop website</a></aside>
   <div class="phone">
     <header id="header"></header>
-    <main id="main" tabindex="-1"><noscript>Open this demo in a browser with JavaScript enabled. For U.S. emergencies call 911.</noscript></main>
+    <main id="main" tabindex="-1"><noscript>Open Cradlefolk in a browser with JavaScript enabled. For U.S. emergencies call 911.</noscript></main>
     <footer id="foot"></footer>
   </div>
   <dialog id="sheet" aria-labelledby="sheet-title"></dialog>

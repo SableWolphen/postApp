@@ -1,60 +1,59 @@
-# PostApp
+# Cradlefolk
 
-A postpartum companion for both parents, their trusted helpers and their doula. The family shares practical plans and baby care. Each parent decides what to share about their own day.
+**Care for you, too.** A phone app and desktop website where parents can ask for a break, plan tonight's shifts and keep a record of the day. Each parent has their own space. Helpers and doulas join by invitation.
 
-![Three mobile screens for a mother checking in, a father coordinating overnight care and a doula planning a visit](docs/postapp-mobile.jpg)
-
-**Interactive design prototype.** The website and mobile layouts share a working front end. All roles live in one tab and reset on refresh. Use fictional information only. Anyone using the demo can switch roles. There are no real accounts, invitations, medical monitoring, messages to other devices or charges.
+![Cradlefolk on three phones showing a sample family, a daily check-in and night shifts](docs/cradlefolk-mobile.jpg)
 
 ## Try it
 
-Download the [repository ZIP](https://github.com/SableWolphen/postApp/archive/refs/heads/main.zip), extract it, and open **index.html** for the phone app. Pick a sample role or set up a fictional household. Open **website.html** for the wider desktop site or **design.html** for 21 interactive phone previews grouped by task. Each phone in the gallery has a separate session. To try both sides of a conversation, switch roles in the same phone.
+Use Node.js 24 or newer. From a clean checkout, run the following commands.
 
-## Android and iPhone
+```sh
+npm ci
+npm test
+npm start
+```
 
-The phone interface uses [Capacitor](https://capacitorjs.com/). Browser review needs no build. To prepare a native project from the repository root, use Node 24 or newer and run `npm ci` followed by `npm test`.
+Open the [phone layout](http://127.0.0.1:3000/), [desktop layout](http://127.0.0.1:3000/website.html) or [gallery of 21 screens](http://127.0.0.1:3000/design.html). Restart the server after editing the front end. Use fictional data during beta testing.
 
-| Goal | Command |
+- **Explore a sample family** switches between Maya, Leo, Nina and Elena. Reloading resets the example. No sign-in or data entry is required.
+- **Use only this device** creates an encrypted personal space. Download a backup before changing devices, clearing browser storage or uninstalling. The passphrase cannot be reset. A device space and a shared household remain separate.
+- **Create an account** on the standalone server and save the recovery code. Set up a household, open the profile menu, choose **Invitations & access** and send a one-time code directly to the intended recipient. Sign in separately in another browser to test joining. The private hosted edition uses the site's signed-in identity. Each tester needs site access as well as a household invitation.
+
+![Cradlefolk desktop with the household plan, care log and daily check-in](docs/cradlefolk-dashboard.jpg)
+
+## Who can do what
+
+| Space | What it includes |
 | --- | --- |
-| Assemble local phone assets in `www` | `npm run build` |
-| Generate or sync the Android project | `npm run android` |
-| Open in Android Studio with the Android SDK | `npm run open:android` |
-| Generate or sync the iOS project | `npm run ios` |
-| Open in Xcode on macOS | `npm run open:ios` |
+| Today | Quick care logs, check-in, help requests, next plans and shared tasks |
+| Me | Each parent's journal, care notes, questions, check-ins and personal pumping history |
+| Baby | Shared feeds, diapers, sleep timer, growth entries and memories. Baby features can be hidden. |
+| Us | Calendar, night shifts, explicit handoffs, visiting preferences and optional sharing of today's mood and need |
+| Village | Invitations, help offers, requests, responses, visit plans and conversations |
+| Helper | Requests addressed to this person, their offers and approved visiting preferences |
+| Doula | Visits, messages, private visit notes, shared recaps, packages and manual invoice records for each connected household |
 
-The platform scripts package the phone screens, icon and launch art. They regenerate the native artwork on each run. The native projects and build folders are generated locally. Compiling, signing, device testing and store distribution are separate steps. The sample app ID is `com.postapp.familydemo`.
+![Cradlefolk doula workspace, visit plan and family recap](docs/cradlefolk-doula.jpg)
 
-## A two-minute tour
+Try [a handoff](docs/cradlefolk-handoffs.jpg) and the [family and doula walkthrough](docs/product.md). A scheduled time never transfers care. The adults confirm in person.
 
-1. Choose **Mother** to try Maya’s view, then choose a face and add a private thought. Sharing today's mood and need is optional.
-2. Choose **Ask for help**, then **An hour to rest**. Review the recipient and message, share the example and choose **View as Leo**.
-3. As **Leo**, open the request. Try accepting or declining. In **Us**, explore the calendar, night shifts and shared tasks.
-4. Switch back using the profile button. Open **Village → Requests**. Try a backup after a decline or privately record whether an agreed plan actually helped.
-5. Switch to **Nina** to offer practical help, then **Elena** to draft a family recap. Compare the recap with a private doula note. Return to a parent and check **Village → My doula**.
-6. Try **Set up a family** in the profile menu for a solo parent, different birth experience, adoptive family or a household without a doula.
+## How data is handled
 
-**Try a shift that falls through.** In the Handoffs gallery, compare the in-person takeover confirmation with the backup form. In the full app, cancel Leo’s planned shift and open **Us → Night shifts** as Maya. Review the helper, time and message before sharing. A helper can agree to a request without being assigned responsibility for the baby.
+- The standalone server uses SQLite in `data/cradlefolk.sqlite`. Set `CRADLEFOLK_DATA` to a private, persistent directory. Username accounts use scrypt, single-use recovery codes and expiring sessions. For external access put the server behind HTTPS, set `CRADLEFOLK_ORIGIN` to the public origin without a trailing slash and restrict direct access to the process. The defaults are `HOST=127.0.0.1` and `PORT=3000`.
+- The hosted build uses `npm run build:site`, an authenticated gateway and a dedicated D1 binding named `DB`. Use the migrations under [drizzle](drizzle). The gateway must supply the verified account identifier and strip any client-supplied identity header. Never expose that worker directly.
+- [API](server/api.mjs) and [access rules](family.js) check membership before sending a role-specific view. Invitations expire after 48 hours. Conflicting edits require a refresh. Open households check for changes every 18 seconds. Shared edits require a connection.
+- Shared data is readable by the server operator. Exporting a shared view creates a readable JSON file. The household owner can remove members or delete the household. Export first, including before ending a doula connection. Removing a co-parent retires their slot. Create a new household for a different co-parent. Each household has a 1.65 MB storage limit in this beta.
+- [Device storage](vault.js) uses AES-GCM and a passphrase-derived key. Its encrypted backup can be restored on an empty device. The web service worker caches app files only.
 
-![PostApp desktop dashboard showing daily check-in, quick care log, family plans and shared tasks](docs/postapp-desktop.jpg)
+## Mobile builds
 
-## The family experience
+Open the web app over HTTPS and use the browser's install or Add to Home Screen option where available. For native development, `npm run android` and `npm run ios` generate Capacitor projects with the ID `com.cradlefolk.family`. Use `npm run open:android` in an Android Studio environment or `npm run open:ios` on a Mac with Xcode. Native folders and the generated web bundle are reproducible and excluded from source control.
 
-| Area | What to try |
-| --- | --- |
-| Today | Mood check, help request, quick logging and the household plan |
-| Me | Personal focus, check-in history, journal, visit questions and a selected summary on the phone or in print on the website |
-| Baby | Feeding, diapers, sleep timer, personal pumping log, growth and memories |
-| Us | Calendar, responsibilities, planned handoffs and voluntary check-in sharing |
-| Village | Trusted people, visitor boundaries, individual requests, offers and a doula connection |
+By default the native builds include the encrypted personal space and the example family. To enable shared sign-in, set `CRADLEFOLK_SERVER` to the HTTPS origin of the standalone server before generating the project. The private web gateway uses a separate login flow.
 
-The helper has a short list of their own requests and offers. The doula has a separate workspace for families, visits, conversations, templates, private notes and sample invoices. The views illustrate the intended audiences. Real privacy requires separate identities and server-side access checks.
+## Beta boundaries
 
-![Phone views for appointment preparation, baby history and a family helper offering support](docs/postapp-care.jpg)
+Cradlefolk supports everyday planning. It provides no clinical diagnosis, monitoring or emergency response. Messages appear in the app. There are no push notifications or payment processing. Before use with real health records, review privacy, data retention, backup recovery, access controls, accessibility, local support resources and clinical wording. Test signed releases on physical phones before store distribution.
 
-## Design and implementation
-
-Read the [product brief and family testing script](docs/product.md). The [phone screens](mobile/screens.js) and [app styles](mobile/app.css) use the same household data and actions as the desktop site. The visual system lives in [ui.css](ui.css) and [icons.js](icons.js). [model.js](model.js) holds the sample data and workflow rules. [app.js](app.js) renders the screens, dialogs and local interactions.
-
-The demo uses local assets and system time. The help panel includes U.S. resources and external links. No service receives form entries. The family illustration was generated for this project. DM Sans and Fraunces are bundled with their [DM Sans](fonts/DM-Sans-OFL.txt) and [Fraunces](fonts/Fraunces-OFL.txt) Open Font Licenses.
-
-This is a product design for review. No public hosting, native app release, backend or medical service is configured.
+The illustration was generated for this project. DM Sans and Fraunces are included under their [DM Sans](fonts/DM-Sans-OFL.txt) and [Fraunces](fonts/Fraunces-OFL.txt) Open Font Licenses.

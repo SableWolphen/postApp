@@ -1,6 +1,6 @@
-# PostApp product brief
+# Cradlefolk product brief
 
-PostApp is a shared plan for life after birth. Both parents get space for their own recovery, wellbeing and questions. The family shares baby care, practical help and time together. A doula joins by invitation and works within a clearly defined role.
+Cradlefolk is a shared plan for life after birth. Both parents get space for their own recovery, wellbeing and questions. The family shares baby care, practical help and time together. A doula joins by invitation and works within a clearly defined role.
 
 ## A day in the product
 

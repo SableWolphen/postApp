@@ -1,6 +1,6 @@
 'use strict';
 // The phone navigation uses the same dialogs, permissions and sample session as the website.
-const PostMobile=(()=>{
+const CradleMobile=(()=>{
  let launching=['','#welcome','#setup'].includes(window.location.hash);
  function welcome(){
   const roles=Object.keys(S.people).filter(id=>M.allowed(S,id)).map(id=>
@@ -10,7 +10,7 @@ const PostMobile=(()=>{
     <div class="cover"><img src="art/together.webp" width="850" height="638" alt="Two parents holding their sleeping newborn"></div>
     <h1>Care for you, too.</h1>
     <p>Take a moment for yourself, share the night shift or ask someone to bring dinner.</p>
-    ${action('setup','Set up a family','plus')}
+    ${account?act('cfExit','Exit sample family','mainbtn'):action('setup','Set up a family','plus')}
     <h2>${S.sample?'Try a sample view':'Return to a view'}</h2>
     <div class="role-grid">${roles}</div>
     <p class="demo-note">Use made-up details only. Anyone can switch views.<br>Closing or reloading clears this demo.</p>
@@ -36,7 +36,7 @@ const PostMobile=(()=>{
     <h1>${g}, ${shortName(self())}</h1></div>
     <div class="stack">
       ${incoming?active:''}${moodHero()}
-      <div class="care-actions">${action('ask','Ask for help','hands')}${action('well','How I feel','leaf','outline')}</div>
+      <div class="care-actions">${localOnly()?action('nav:me:journal','My journal','book'):action('ask','Ask for help','hands')}${action('well','Add a note','leaf','outline')}</div>
       ${priv().hidden?panel('For you',guide(),act('nav:me','My space'),'tint'):quickLog()}
       ${S.parentB?nextShift():''}${incoming?'':active}
       ${panel('Today’s plan',events(M.day(),3)+act('nav:us:plan','Open calendar','lightbutton'),small('event','plus','Add event'))}
@@ -47,15 +47,15 @@ const PostMobile=(()=>{
     </div>`;
  }
  function render(nav){
-  const brand='<img src="art/heart.svg" alt="">PostApp';
+  const brand='<img src="art/heart.svg" alt="">Cradlefolk';
   document.body.classList.toggle('starting',launching);
-  if(launching)document.title='Welcome · PostApp';
+  if(launching)document.title='Welcome · Cradlefolk';
   $('#header').innerHTML=`<div class="topbar">
    ${launching?`<div class="brand">${brand}</div>`:act('nav:today',brand,'brand')}
-   <span class="sample">Demo</span>
+   ${live()?(account.offline()?'<span class="sample">Offline</span>':''):'<span class="sample">Demo</span>'}
    <div class="controls">${act('help',icon('shield')+'<span>Urgent help</span>','urgent','aria-label="Urgent help"')}
     ${small('night',night?'sun':'moon',night?'Day mode':'Night mode')}
-    ${launching?'':act('switch',avatar(self())+icon('down'),'switch',`aria-label="Switch view or open settings, ${name(self())}"`)}</div></div>`;
+    ${launching?'':act('switch',avatar(self())+icon('down'),'switch',`aria-label="Open profile and settings, ${name(self())}"`)}</div></div>`;
   const routes={today:dashboard,me:mePage,baby:babyPage,us:usPage,village:villagePage};
   root.innerHTML=launching?welcome():pro()?professional():parent()?routes[page]():helperPage();
   $('#foot').innerHTML=launching?'':`<nav class="nav" aria-label="Main">${nav.map(([k,t])=>

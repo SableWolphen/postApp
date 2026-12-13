@@ -1,8 +1,8 @@
 {
-  "name": "postapp-mobile",
+  "name": "cradlefolk-mobile",
   "private": true,
-  "version": "0.1.0",
-  "description": "PostApp mobile design prototype for both parents, helpers and doulas",
+  "version": "1.0.0-beta.1",
+  "description": "Cradlefolk postpartum care for both parents, helpers and doulas",
   "engines": {
     "node": ">=24"
   },
@@ -12,7 +12,11 @@
     "android": "npm run build && node scripts/prepare-platform.mjs android",
     "ios": "npm run build && node scripts/prepare-platform.mjs ios",
     "open:android": "cap open android",
-    "open:ios": "cap open ios"
+    "open:ios": "cap open ios",
+    "dev": "node server/node.mjs",
+    "start": "node server/node.mjs",
+    "build:site": "node scripts/build-worker.mjs",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
@@ -22,6 +26,9 @@
   "devDependencies": {
     "@capacitor/cli": "9.2.0",
     "@resvg/resvg-js": "2.6.2",
+    "drizzle-kit": "0.31.10",
+    "drizzle-orm": "0.45.2",
+    "esbuild": "0.27.3",
     "pngjs": "7.0.0"
   }
 }

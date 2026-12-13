@@ -1,6 +1,6 @@
 {
-  "appId": "com.postapp.familydemo",
-  "appName": "PostApp",
+  "appId": "com.cradlefolk.family",
+  "appName": "Cradlefolk",
   "webDir": "www",
   "backgroundColor": "#FAF9F5",
   "android": {
