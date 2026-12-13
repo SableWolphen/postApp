@@ -2,31 +2,80 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PostApp · Mobile design gallery</title>
+<title>PostApp · Phone gallery</title>
+<link rel="icon" href="art/heart.svg" type="image/svg+xml">
 <link rel="stylesheet" href="ui.css">
 <style>
-body{padding:26px 3%;background:#eaece3}
-header{max-width:1320px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-h1{font-size:1.9rem;display:flex;gap:9px;align-items:center}h1 img{width:35px}
-a{font-size:.95rem}section{max-width:1300px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:0 auto 27px}
-article{display:flex;align-items:center;flex-direction:column;gap:12px}
-h2{font:700 .95rem DM,sans-serif;letter-spacing:.015em;margin-top:22px}
-iframe{background:#faf9f5;width:100%;max-width:400px;height:812px;border:6px solid #1b3933;border-radius:36px;box-shadow:0 12px 30px #13353018}
-p{font-size:.94rem;text-align:center;max-width:50rem;margin:1rem auto}
-@media(max-width:1110px){section{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:735px){section{grid-template-columns:1fr;gap:2px}iframe{height:760px}}
+body{background:#e8eee7;padding:14px 3vw 10px}
+header, section {width:100%;max-width:1320px;margin:auto}
+header, h1, nav,article {display:flex;align-items:center}
+header {justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+h1 {gap:7px;font-size:1.65rem}h1 img{width:31px}
+nav {gap:2px;flex-wrap:wrap}
+nav button,header a {font-size:.88rem;padding:10px;color:var(--accent);border-radius:13px}
+nav button[aria-pressed="true"]{background:var(--primary);color:var(--action)}
+nav button:hover {text-decoration:underline}
+header a {background:var(--paper);text-decoration:none}
+section {display:grid;gap:22px;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 auto}
+section[hidden]{display:none}
+article {flex-direction:column;gap:8px}
+h2 {font:700 .925rem DM,sans-serif;letter-spacing:.008em;margin-top:10px}
+iframe {background:#faf9f5;width:100%;max-width:404px;height:clamp(590px,calc(100dvh - 151px),856px);border:6px solid #1b3933;border-radius:32px;box-shadow:0 12px 25px #13353015}
+body>p {font-size:.84rem;text-align:center;max-width:50rem;margin:13px auto 0}
+@media(max-width:1070px){section{grid-template-columns:repeat(2,minmax(0,1fr))}nav{order:1;width:100%}iframe{height:790px}}
+@media(max-width:720px){section{grid-template-columns:1fr;gap:6px}iframe{height:740px}nav button{padding-inline:9px}}
 </style>
-</head><body>
-<header><h1><img src="art/heart.svg" alt="">PostApp <span>·</span> Mobile views</h1><a href="index.html">Open the full website</a></header>
-<section>
- <article><h2>Mother · Today</h2><iframe title="Mother dashboard" src="index.html"></iframe></article>
- <article><h2>Father · Night shifts</h2><iframe title="Father in night mode" src="index.html#father"></iframe></article>
- <article><h2>Doula · Visit planning</h2><iframe title="Doula workspace" src="index.html#doula"></iframe></article>
+</head>
+<body>
+<header>
+<h1><img src="art/heart.svg" alt="">PostApp</h1>
+<nav aria-label="Screen groups"><button id="b0" aria-pressed="true" aria-controls="g0">Start</button><button id="b1" aria-pressed="false" aria-controls="g1">Care</button><button id="b2" aria-pressed="false" aria-controls="g2">Handoffs</button><button id="b3" aria-pressed="false" aria-controls="g3">Support</button><button id="b4" aria-pressed="false" aria-controls="g4">Doula</button><button id="b5" aria-pressed="false" aria-controls="g5">Practice</button><button id="b6" aria-pressed="false" aria-controls="g6">Personal</button></nav>
+<a href="index.html">Open app</a>
+</header>
+<section id="g0" aria-labelledby="b0" >
+<article><h2>Welcome</h2><iframe title="Welcome" src="index.html#welcome"></iframe></article>
+<article><h2>Mother · Today</h2><iframe title="Mother · Today" src="index.html#mom"></iframe></article>
+<article><h2>Father · Night shifts</h2><iframe title="Father · Night shifts" src="index.html#father"></iframe></article>
 </section>
-<p>Each frame runs an independent sample. To try a shared family request, switch roles inside the same frame.</p>
-<section>
- <article><h2>Parent · My space</h2><iframe loading="lazy" title="Visit questions" src="index.html#journal"></iframe></article>
- <article><h2>Parents · Baby care</h2><iframe loading="lazy" title="Baby care" src="index.html#baby"></iframe></article>
- <article><h2>Helper · Offers</h2><iframe loading="lazy" title="Helper workspace" src="index.html#helper"></iframe></article>
+<section id="g1" aria-labelledby="b1" hidden>
+<article><h2>Father · Today</h2><iframe title="Father · Today" loading="lazy" src="index.html#dad"></iframe></article>
+<article><h2>Parent · Check-in</h2><iframe title="Parent · Check-in" loading="lazy" src="index.html#check"></iframe></article>
+<article><h2>Baby · Timeline</h2><iframe title="Baby · Timeline" loading="lazy" src="index.html#baby"></iframe></article>
 </section>
-</body></html>
+<section id="g2" aria-labelledby="b2" hidden>
+<article><h2>Together</h2><iframe title="Together" loading="lazy" src="index.html#together"></iframe></article>
+<article><h2>Take over</h2><iframe title="Take over" loading="lazy" src="index.html#handoff"></iframe></article>
+<article><h2>Review a backup</h2><iframe title="Review a backup" loading="lazy" src="index.html#backup"></iframe></article>
+</section>
+<section id="g3" aria-labelledby="b3" hidden>
+<article><h2>My village</h2><iframe title="My village" loading="lazy" src="index.html#village"></iframe></article>
+<article><h2>Request a break</h2><iframe title="Request a break" loading="lazy" src="index.html#ask"></iframe></article>
+<article><h2>Helper · Offer help</h2><iframe title="Helper · Offer help" loading="lazy" src="index.html#helper"></iframe></article>
+</section>
+<section id="g4" aria-labelledby="b4" hidden>
+<article><h2>Today’s visits</h2><iframe title="Today’s visits" loading="lazy" src="index.html#clients"></iframe></article>
+<article><h2>Client plans</h2><iframe title="Client plans" loading="lazy" src="index.html#doula"></iframe></article>
+<article><h2>Visit recap</h2><iframe title="Visit recap" loading="lazy" src="index.html#recap"></iframe></article>
+</section>
+<section id="g5" aria-labelledby="b5" hidden>
+<article><h2>Visit calendar</h2><iframe title="Visit calendar" loading="lazy" src="index.html#schedule"></iframe></article>
+<article><h2>Family conversations</h2><iframe title="Family conversations" loading="lazy" src="index.html#messages"></iframe></article>
+<article><h2>Packages & invoices</h2><iframe title="Packages & invoices" loading="lazy" src="index.html#practice"></iframe></article>
+</section>
+<section id="g6" aria-labelledby="b6" hidden>
+<article><h2>Family setup</h2><iframe title="Family setup" loading="lazy" src="index.html#setup"></iframe></article>
+<article><h2>Visit questions</h2><iframe title="Visit questions" loading="lazy" src="index.html#journal"></iframe></article>
+<article><h2>Urgent help</h2><iframe title="Urgent help" loading="lazy" src="index.html#help"></iframe></article>
+</section>
+<p>Each phone has its own sample family. Switch roles in one phone to see both sides of a request. <a href="website.html">Desktop website</a></p>
+<script>
+const buttons=document.querySelectorAll('nav button');
+buttons.forEach(button=>button.addEventListener('click',()=>{
+ for(const b of buttons){
+  b.setAttribute('aria-pressed',String(b===button));
+  document.getElementById(b.getAttribute('aria-controls')).hidden=b!==button;
+ }
+}));
+</script>
+</body>
+</html>

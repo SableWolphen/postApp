@@ -2,24 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="theme-color" content="#fcfaf6">
+  <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Explore PostApp, a shared postpartum space for two parents, solo caregivers, trusted helpers and doulas. Fictional design prototype.">
+  <meta name="description" content="PostApp mobile demo for parents, doulas and helpers. Sample data only.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; font-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
-  <title>PostApp · Today</title>
+  <title>PostApp</title>
   <link rel="icon" href="art/heart.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="mobile/icon.png">
   <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="mobile/compact.css">
+  <link rel="stylesheet" href="mobile/phone.css">
+  <link rel="stylesheet" href="mobile/app.css">
   <script defer src="model.js"></script>
   <script defer src="icons.js"></script>
+  <script defer src="mobile/screens.js"></script>
   <script defer src="app.js"></script>
 </head>
-<body>
+<body class="app">
   <a class="skip" href="#main">Skip to content</a>
-  <header id="header"></header>
-  <main id="main" tabindex="-1"><noscript>This interactive design needs JavaScript. For a U.S. emergency call 911. <a href="https://www.cdc.gov/hearher/maternal-warning-signs/index.html">Urgent maternal warning signs</a></noscript></main>
-  <footer id="foot"></footer>
+  <aside class="preview-tools"><a href="design.html">Design gallery</a><a href="website.html">Desktop website</a></aside>
+  <div class="phone">
+    <header id="header"></header>
+    <main id="main" tabindex="-1"><noscript>Open this demo in a browser with JavaScript enabled. For U.S. emergencies call 911.</noscript></main>
+    <footer id="foot"></footer>
+  </div>
   <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <section id="print"></section>

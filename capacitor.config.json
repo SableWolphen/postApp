@@ -1,0 +1,12 @@
+{
+  "appId": "com.postapp.familydemo",
+  "appName": "PostApp",
+  "webDir": "www",
+  "backgroundColor": "#FAF9F5",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}

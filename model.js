@@ -14,7 +14,7 @@ const PostApp = (() => {
  const pad=n=>String(n).padStart(2,'0');
  function day(offset=0,from=new Date()){const d=new Date(from);d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
  function stamp(input=new Date()){const date=new Date(input);return day(0,date)+'T'+pad(date.getHours())+':'+pad(date.getMinutes())}
- function personal(path){return {path,checks:[],notes:[],questions:[],pumps:[],share:null,quiet:true}}
+ function personal(path){return {path,checks:[],notes:[],questions:[],pumps:[],care:[],share:null,hidden:false}}
  function create(example=true){
    const now=Date.now(),ago=m=>stamp(now-m*60000),date=day();
    const seed={
@@ -44,7 +44,15 @@ const PostApp = (() => {
  function isParent(id){return id==='a'||id==='b'}
  function allowed(s,id){return !!s.people[id]&&(id!=='b'||s.parentB)}
  function family(s){return [s.people.a.name,...(s.parentB?[s.people.b.name]:[])].join(' & ')}
- function viewers(s,id){return s.requests.filter(r=>r.by===id||r.to===id&&r.state!=='withdrawn')}
+ function viewers(s,id){
+   if(!allowed(s,id))return [];
+   return s.requests.filter(r=>r.by===id||r.to===id&&r.state!=='withdrawn').map(r=>{
+     if(r.by===id)return {...r};
+     const {shift,previous,...visible}=r;
+     if(['missed','completed'].includes(r.state))visible.state='closed';
+     return visible;
+   });
+ }
  function pending(r){return ['open','agreed'].includes(r.state)}
  function setRequest(s,id,action,who=s.active){
    const r=s.requests.find(x=>x.id===id);
@@ -55,6 +63,17 @@ const PostApp = (() => {
  }
  function addRequest(s,item){
    if(!allowed(s,item.to)||item.to===s.active||!isParent(s.active)||item.to==='d'||!item.title.trim())return false;
+   if(item.previous){
+     const prior=s.requests.find(x=>x.id===item.previous);
+     if(!prior||prior.by!==s.active||prior.to===item.to||prior.shift!==item.shift||
+       !['declined','expired','canceled','missed','withdrawn'].includes(prior.state)||
+       s.requests.some(x=>x.previous===prior.id))return false;
+   }
+   if(item.shift){
+     const shift=s.shifts.find(x=>x.id===item.shift);
+     if(!shift||!['declined','canceled'].includes(shift.status)||isParent(item.to)||shift.owner===s.active||
+       (!item.previous&&s.requests.some(x=>x.shift===item.shift)))return false;
+   }
    const r={...item,by:s.active,id:++s.id,state:'open'};
    s.requests.unshift(r);return r;
  }
@@ -70,11 +89,12 @@ const PostApp = (() => {
  function disconnect(s,key){
    if(key==='d'){
      s.doula=false;s.events=s.events.filter(e=>e.kind!=='Doula visit'||e.client!==0);
-     s.ideas=[];return;
+     s.ideas=s.ideas.filter(idea=>idea.by!=='d');return;
    }
    if(!s.people[key]||isParent(key))return;
    s.requests.forEach(r=>{if(r.to===key&&pending(r))r.state='withdrawn'});
    s.visibleTo=s.visibleTo.filter(k=>k!==key);
+   s.ideas=s.ideas.filter(idea=>idea.by!==key);
    delete s.people[key];
  }
  function checkin(s,item,share){

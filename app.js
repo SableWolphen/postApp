@@ -41,26 +41,28 @@ function setPage(key,topic=''){
  page=key;sub=topic||(key==='me'?'check':key==='baby'?'log':key==='us'?'plan':key==='village'?'circle':'');
  pickDay=M.day();filter='All';closeSheet();render();window.scrollTo({top:0,behavior:'instant'});root.focus({preventScroll:true});
 }
+const appMode=typeof PostMobile!=="undefined";
 function render(){
- const nav=pro()?proTabs:parent()?parentTabs.filter(([k])=>k!=='baby'||(S.babyVisible&&!priv().hidden)):helperTabs;
+ const nav=pro()?proTabs:parent()?parentTabs.filter(([k])=>k!=='baby'||(!priv().hidden)):helperTabs;
  const home=nav.find(x=>x[0]===page)||nav[0];page=home[0];
  document.title=`${home[1]} · PostApp`;
  document.body.classList.toggle('night',night);
  $('meta[name="theme-color"]').content=night?'#152729':'#FCFAF6';
+ if(appMode)return PostMobile.render(nav);
  $('#header').innerHTML=`<div class="topbar">
   ${act('nav:today','<img src="art/heart.svg" alt="">PostApp','brand')}
   <nav class="nav" aria-label="Main">${nav.map(([k,t])=>act('nav:'+k,icon(k)+`<span>${t}</span>`,'navitem',k===page?'aria-current="page"':'')).join('')}</nav>
   <div class="controls">${act('help',icon('shield')+'<span>Urgent help</span>','urgent','aria-label="Urgent help"')}${small('night',night?'sun':'moon',night?'Day mode':'Night mode')}
   ${act('switch',avatar(self())+`<span class="userlabel">${shortName(self())}<small>${esc(me().title)}</small></span>`+icon('down'),'switch','aria-label="Switch view or open settings" title="Switch view or open settings"')}</div></div>`;
  root.innerHTML=pro()?professional():parent()?({today:todayPage,me:mePage,baby:babyPage,us:usPage,village:villagePage}[page]||todayPage)():helperPage();
- $('#foot').innerHTML=`<div class="foot"><span>Design demo · Fictional data · Clears on refresh</span>${window.top===window?'<a href="design.html" target="_blank" rel="noopener">Mobile views</a>':''}${action('switch','Switch view','swap','text')}${act('setup','Set up a family')}${act('help','U.S. support')}${act('reset','Reset demo')}</div>`;
+ $('#foot').innerHTML=`<div class="foot"><span>Design demo · Fictional data · Clears on refresh</span>${window.top===window?'<a href="index.html" target="_blank" rel="noopener">Open app</a><a href="design.html" target="_blank" rel="noopener">Mobile views</a>':''}${action('switch','Switch view','swap','text')}${act('setup','Set up a family')}${act('help','U.S. support')}${act('reset','Reset demo')}</div>`;
 }
 function moodBar(selected=-1,form=false){
  return `<div class="faces">${moods.map((m,i)=>form?`<label class="feeling"><input type="radio" name="mood" required value="${i}" ${i===selected?'checked':''}>${face(i)}<span>${m}</span></label>`:act(`check:${i}`,face(i)+`<span>${m}</span>`,'feeling',`aria-label="Check in as ${m}"`)).join('')}</div>`;
 }
 function moodHero(){
  const c=priv().checks[0],recent=c?.time.slice(0,10)===M.day();
- return `<section class="hero"><div class="herotext"><span class="mini">${icon('leaf')} Daily check-in</span><h2>${recent?'How are you now?':'How are you feeling?'}</h2>${moodBar()}<div class="subtle">${recent?`Last check-in · ${moods[c.mood]} at ${time(c.time)}`:icon('lock')+'Private unless you share'}</div></div><img src="art/together.webp" width="850" height="638" alt=""></section>`;
+ return `<section class="hero"><div class="herotext"><span class="mini">${icon('leaf')} Daily check-in</span><h2>${recent?'How are you now?':'How are you feeling?'}</h2>${moodBar()}<div class="subtle">${recent?`Last check-in · ${moods[c.mood]} at ${time(c.time)}`:icon('lock')+'Private unless you share'}</div></div><img src="${priv().hidden||!S.parentB?'art/home.svg':'art/together.webp'}" width="850" height="638" alt=""></section>`;
 }
 function quickLog(){
  const l=M.myLogs(S,self());
@@ -95,15 +97,23 @@ function checklist(limit=100){
 function todayPage(){
  const h=new Date().getHours(),g=h<5?'Hello':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  const asks=M.viewers(S,self()).filter(M.pending);
- const introText=(S.babyVisible&&!priv().hidden)&&S.born?` · ${baby()} is ${age()}`:'';
+ const introText=(!priv().hidden)&&S.born?` · ${baby()} is ${age()}`:'';
  const links=S.parentB?`<p class="meta">Your view</p>${act('switch',`${name(self())} · ${esc(me().title)} ${icon('down')}`)}`:'';
  const summary=asks.length?panel('Help requests',list(asks.slice(0,2).map(r=>requestLine(r)).join('')),act('nav:village:asks','See all')):'';
  return intro(`${g}, ${shortName(self())}`,'',action('ask','Ask for help','hands'),datestr()+introText)+grid(
- moodHero()+summary+((S.babyVisible&&!priv().hidden)?quickLog()+panel('Recent care',activityView(3),act('nav:baby','All entries')):panel('For you',guide(),act('nav:me','My space'))),
+ moodHero()+summary+((!priv().hidden)?quickLog()+panel('Recent care',activityView(3),act('nav:baby','All entries')):panel('For you',guide(),act('nav:me','My space'))),
  panel('Today’s plan',events(M.day(),4)+act('nav:us:plan',icon('calendar')+'View calendar','lightbutton'),small('event','plus','Add event'))+
  panel('Shared tasks',checklist(4),small('task','plus','Add a task'))+
  (S.parentB?panel('A moment together',`<p>What’s one small thing you’d like more time for this week?</p>${act('nav:us:connect','Check in together','soft')}`,'','tint'):panel('Your support circle',`<p>Invite a trusted person or try an example on your own.</p>${act('nav:village','My village','soft')}`))+
  `<div class="profileReminder">${links}${action('switch','Try another view','swap','text')}</div>`);
+}
+function wellbeing(){
+ const p=priv();
+ const entries=p.care.map(item=>line(sym('leaf'),esc(item.title),when(item.time)+' · '+esc(item.text),small('well:'+item.id,'edit','Edit personal note'))).join('');
+ return panel('Wellbeing & recovery',privacy()+
+  '<p>Keep a personal record of rest, comfort or recovery. No one monitors these notes.</p>'+
+  list(entries||empty('Add a sample observation for your next conversation.'))+
+  '<div class="actions">'+action('well','Add observation','plus','soft')+act('help','Urgent support','dangerlink')+'</div>');
 }
 function guide(){
  const [a,b,c,d]=M.paths[priv().path];return `<span class="mini">${icon('leaf')}${esc(priv().path)}</span><h3>${a}</h3><p>${b}</p><h3>${c}</h3><p>${d}</p>${act('prefs','Change my focus')}`;
@@ -112,8 +122,9 @@ function mePage(){
  const p=priv(),view=sub||'check';
  let html='';
  if(view==='check')html=moodHero()+panel('My check-ins',privacy()+list(p.checks.map(c=>line(face(c.mood),moods[c.mood]+' · '+esc(c.need),`${when(c.time)} · Energy ${esc(c.energy)} · Sleep ${esc(c.sleep)}${c.note?' · '+esc(c.note):''}`,small('removeCheck:'+c.id,'trash','Remove check-in'))).join('')||empty('Choose a face to record how today feels. You can skip any extra questions.')));
+ if(view==='check')html+=wellbeing();
  if(view==='journal')html=panel('Private journal',privacy()+list(p.notes.map(n=>line(sym('book','lilac'),esc(n.title),`${when(n.time)}<div class="preserve">${esc(n.text)}</div>`,small('note:'+n.id,'edit','Edit journal entry'))).join('')||empty('A space to write without sharing. Try a fictional note.')),action('note','Write','plus','soft'));
- if(view==='care')html=panel('Preparing for a visit',`<p>Keep questions for your clinician here. Choose which ones to print or save as a PDF.</p>${privacy()}${list(p.questions.map(q=>line(sym('note','peach'),esc(q.text),when(q.time),small('question:'+q.id,'edit','Edit question'))).join('')||empty('What would you like to bring up at your next appointment?'))}<div class="actions">${action('question','Add question','plus')}${p.questions.length?action('summary','Prepare summary','print','soft'):''}</div>`);
+ if(view==='care')html=panel('Preparing for a visit',`<p>Keep questions for your clinician here. ${appMode?'Choose which ones to show together on your screen.':'Choose which ones to print or save as a PDF.'}</p>${privacy()}${list(p.questions.map(q=>line(sym('note','peach'),esc(q.text),when(q.time),small('question:'+q.id,'edit','Edit question'))).join('')||empty('What would you like to bring up at your next appointment?'))}<div class="actions">${action('question','Add question','plus')}${p.questions.length?action('summary','Prepare summary',appMode?'note':'print','soft'):''}</div>`);
  return intro('My space',`${name(self())} · ${esc(me().title)}`,action('prefs','Preferences','me','outline'))+tabs([['check','Check-ins'],['journal','Journal'],['care','Visit questions']],view)+grid(html,panel('My focus',guide(),'','tint')+panel('Sharing',p.share&&p.share.day===M.day()?`<p>${name(partner())} can see “${moods[p.share.mood]}” and “${esc(p.share.need)}” for today.</p>${act('unshare','Stop sharing','soft')}`:`<p>Your journal, appointment questions and personal notes stay in this view. You choose whether to share today’s mood and need with your co-parent.</p>`)+supportCard());
 }
 function supportCard(){return panel('Help when you need it',`<p>U.S. emergency information, warning signs and emotional support.</p>${action('help','Find support','shield','outline')}`)}
@@ -125,10 +136,13 @@ function babyPage(){
 function shifts(){
  return list(S.shifts.map(x=>{
  const mine=x.owner===self(),active=x.status==='active',proposed=x.status==='proposed';
+ const backup=S.requests.find(r=>r.by===self()&&r.shift===x.id);
+ const alternative=backup?act('request:'+backup.id,'View support request','soft'):act('shiftBackup:'+x.id,'Find backup help','soft');
  const buttons=(mine&&proposed?act('shiftAction:'+x.id+':agree','Agree','soft')+act('shiftAction:'+x.id+':decline','Decline'):'')+
  (mine&&x.status==='agreed'?act('handoff:'+x.id,'Take over','soft'):'')+(mine&&active?act('handoff:'+x.id,'End shift','soft'):'')+
- (['proposed','agreed'].includes(x.status)&&(!mine||!proposed)?act('shiftAction:'+x.id+':cancel','Cancel plan'):'');
- return `<div class="item">${line(sym('moon','lilac'),`${name(x.owner)} · ${time(x.start)} – ${time(x.end)}`,niceDate(x.date)+(x.end<x.start?' · Overnight':''),flag(active?'On duty':proposed?'Proposed':x.status,active?'green':'lilac'))}${buttons?`<div class="actions">${buttons}</div>`:''}</div>`;
+ (['proposed','agreed'].includes(x.status)&&(!mine||!proposed)?act('shiftAction:'+x.id+':cancel','Cancel plan'):'')+
+ (!mine&&['declined','canceled'].includes(x.status)?alternative:'');
+ return `<div class="item">${line(sym('moon','lilac'),`${name(x.owner)} · ${time(x.start)} – ${time(x.end)}`,niceDate(x.date)+(x.end<x.start?' · Overnight':''),flag(active?'On duty':proposed?'Proposed':x.status[0].toUpperCase()+x.status.slice(1),active?'green':'lilac'))}${buttons?`<div class="actions">${buttons}</div>`:''}</div>`;
  }).join('')||empty('Plan a rest period when it works for your family.'));
 }
 function together(){
@@ -141,10 +155,10 @@ function usPage(){
  return intro('Our family',M.family(S).split(' & ').map(esc).join(' &amp; '),action('event','Add event','plus'))+tabs([['plan','Calendar'],['shifts','Night shifts'],['connect','Together']],view)+
  grid(body,panel('Household tasks',checklist()+action('task','Add task','plus','text'))+panel('Visiting preferences',addText(S.visits)+act('visitors','Edit preferences'),'','tint')+(!S.parentB?panel('Planning solo',`<p>You can invite another parent whenever you want.</p>${act('partner','Add a co-parent','soft')}`):''));
 }
-const stateLabels={open:'Waiting for reply',agreed:'Agreed',declined:'Declined',canceled:'Canceled',withdrawn:'Withdrawn',expired:'No reply',completed:'Helped',missed:'Still needed'};
+const stateLabels={open:'Waiting for reply',agreed:'Agreed',declined:'Declined',canceled:'Canceled',withdrawn:'Withdrawn',expired:'No reply',completed:'Helped',missed:'Still needed',closed:'Closed'};
 function requestLine(r){
- const mine=r.by===self(),outcome=!mine&&['missed','completed'].includes(r.state);
- const i=M.asks[r.title]?.[0]||'hands',status=outcome?'Closed':stateLabels[r.state];
+ const mine=r.by===self();
+ const i=M.asks[r.title]?.[0]||'hands',status=stateLabels[r.state];
  return act('request:'+r.id,sym(i,r.state==='agreed'?'green':'peach')+`<span class="grow"><strong>${esc(r.title)}</strong><span class="meta">${mine?'To '+name(r.to):'From '+name(r.by)} · ${when(r.date)}</span></span>${flag(status,r.state==='agreed'?'green':'gold')}`,'agendaItem');
 }
 function requests(){
@@ -190,7 +204,7 @@ function professional(){
  return h+grid(summary+panel('Shared visit plan',list(c.plan.map(x=>line(sym('book','green'),esc(x.title),`<div class="preserve">${esc(x.text)}</div>${when(x.time)}`)).join('')||empty('Share a short plan with this family.'))+`<div class="actions">${action('plan','Write a recap','edit','soft')}${act('template','Use a template')}${client===0?act('suggest','Suggest help'):''}</div>`)+panel('Private visit notes',list(c.notes.map(x=>line('',esc(x.text),when(x.time),small('proNote:'+x.id,'edit','Edit note'))).join('')||empty('These working notes stay in the doula view.')),small('proNote','plus','New private note')),selector+panel('Boundaries',`<p>${esc(S.hours)}</p><p>Only the family’s shared plans and messages are available. Never rely on this workspace for urgent support.</p>`,'','tint'));
 }
 const option=(field,legend,items,value='',required=true)=>`<label class="field"><span>${legend}</span><select name="${field}" ${required?'required':''}>${items.map(x=>{const [id,text]=Array.isArray(x)?x:[x,x];return `<option value="${esc(id)}" ${String(id)===String(value)?'selected':''}>${esc(text)}</option>`}).join('')}</select></label>`;
-const field=(key,t,value='',type='text',attrs='required')=>`<label class="field"><span>${t}</span><input name="${key}" value="${esc(value)}" type="${type}" ${type==='text'?'maxlength="90"':''} ${attrs}></label>`;
+const field=(key,t,value='',type='text',attrs='required')=>`<label class="field"><span>${t}</span><input name="${key}" value="${esc(value)}" type="${type}"${type==='text'&&!attrs.includes('maxlength=')?' maxlength="90"':''} ${attrs}></label>`;
 const area=(key,t,value='',required=false)=>`<label class="field"><span>${t}</span><textarea name="${key}" rows="3" maxlength="600" ${required?'required':''}>${esc(value)}</textarea></label>`;
 const tick=(key,t,checked=false,required=false)=>`<label class="tick"><input type="checkbox" name="${key}" ${checked?'checked':''} ${required?'required':''}><span>${t}</span></label>`;
 const caution=txt=>`<div class="caution">${icon('shield')}<div>${txt}</div></div>`;
@@ -207,7 +221,7 @@ function show(title,body,ok='',context=''){
 function finish(message='Saved in this demo'){closeSheet();render();if(message)say(message)}
 function profileSheet(){
  const ids=Object.keys(S.people).filter(k=>M.allowed(S,k));
- show('Switch view',`<p>This is a design demo. Use fictional details only. Changes stay in this tab until refresh. Switching views simulates separate accounts and offers no real access protection.</p><div class="list">${ids.map(k=>act('as:'+k,avatar(k)+`<span class="grow"><strong>${name(k)}</strong><span class="meta">${esc(S.people[k].title)}${k==='d'&&!S.doula?' · Disconnected':''}</span></span>${k===self()?icon('check'):''}`,'agendaItem')).join('')}</div><div class="actions">${parent()?action('prefs','Preferences','me','soft'):''}${action('setup','Set up a family','plus','outline')}${act('reset','Reset demo','dangerlink')}</div>`, '', 'PostApp demo');
+ show('Switch view',`${appMode?act('launch','Back to the start screen','lightbutton'):''}<p>This is a design demo. Use fictional details only. Reloading clears your changes. Switching views simulates separate accounts and offers no real access protection.</p><div class="list">${ids.map(k=>act('as:'+k,avatar(k)+`<span class="grow"><strong>${name(k)}</strong><span class="meta">${esc(S.people[k].title)}${k==='d'&&!S.doula?' · Disconnected':''}</span></span>${k===self()?icon('check'):''}`,'agendaItem')).join('')}</div><div class="actions">${parent()?action('prefs','Preferences','me','soft'):''}${action('setup','Set up a family','plus','outline')}${act('reset','Reset demo','dangerlink')}</div>`, '', 'PostApp demo');
 }
 function openDialog(key,id,more,detail){
  modalState={key,id,more,detail};
@@ -223,12 +237,16 @@ function openDialog(key,id,more,detail){
  if(key==='setupFamily')return show('Who’s with you?',`${field('other','Co-parent name (optional)','','text','maxlength="26"')}${option('title','Co-parent title',['Parent','Mother','Father','Caregiver'])}${field('baby','Baby’s nickname (optional)','','text','maxlength="26"')}${field('born','Birth date (optional)','','date',`max="${today}"`)}${tick('hide','Hide baby features for now')}${tick('doula','Try a sample doula connection')}${act('setup','Back to your details')}`,'Create sample family','Family setup · Household');
  if(key==='prefs')return show('My preferences',field('name','Display name',me().name,'text','required maxlength="26"')+option('title','How I identify',['Mother','Father','Parent','Caregiver'],me().title)+option('path','My focus',Object.keys(M.paths),p.path)+tick('night','Use night mode',night)+tick('hide','Hide Baby in my navigation',p.hidden)+`<p class="meta">These settings apply in the demo. We never send real notifications.</p>`+act('privacy','Review what others see'),'Save preferences');
  if(key==='privacy')return show('Your audience',`<p><strong>Only in your view</strong><br>Private journal, personal check-in details, pumping entries, appointment questions and your response after help.</p><p><strong>Family</strong><br>Baby care, memories, household tasks, handoffs and family events. Sharing a mood and need is optional.</p><p><strong>Helpers</strong><br>Each sees the requests sent to them, their own offers and visitor instructions you choose to share.</p><p><strong>Doula</strong><br>Doula visits, conversation, plans and billing examples. Access ends when you disconnect. A recipient may already have read or copied something you shared.</p>${p.share?act('unshare','Stop sharing today’s check-in','soft'):''}${caution('This prototype lets anyone using this tab switch roles. Use sample information only.')}`);
- if(key==='check')return show('How are you feeling?',`${moodBar(id===undefined?-1:num,true)}<div class="pair">${option('energy','Energy',['Skip','Low','Medium','High'])}${option('sleep','Rest',['Skip','Not much','Some','Enough'])}</div>${option('need','What would help?',['Time to rest','A meal','A listening ear','Practical help','A moment together','Nothing today'])}${area('note','Private thought (optional)')}${privacy()}${S.parentB?tick('share',`Share just my mood and need with ${name(partner())} until the end of today. This replaces what I shared before.`):''}<p class="meta">Use sample details. Nobody monitors this check-in.</p>${act('help','Find urgent support','dangerlink')}`,'Save check-in','My space');
+ if(key==='check')return show('How are you feeling?',`${moodBar(id===undefined?-1:num,true)}<div class="pair">${option('energy','Energy',['Skip','Low','Medium','High'])}${option('sleep','Rest',['Skip','Not much','Some','Enough'])}</div>${option('need','What would help?',['Skip','Time to rest','A meal','A listening ear','Practical help','A moment together','Nothing today'])}${area('note','Private thought (optional)')}${privacy()}${S.parentB?tick('share',`Share just my mood and need with ${name(partner())} until the end of today. This replaces what I shared before.`):''}<p class="meta">Use sample details. Nobody monitors this check-in.</p>${act('help','Find urgent support','dangerlink')}`,'Save check-in','My space');
+ if(key==='well'){
+   const item=p.care.find(x=>x.id===num);
+   return show('Personal observation',privacy()+option('title','What would you like to note?',['Physical recovery','Comfort or pain','Rest','Hydration','Emotional wellbeing','Bonding','Work and home'],item?.title)+area('text','Example observation',item?.text,true)+caution('This is an unmonitored journal. Seek immediate medical care for urgent warning signs.')+act('help','View urgent support','dangerlink')+possibleDelete(item?.id,key),'Save privately');
+ }
  if(key==='note'||key==='question'||key==='proNote'){
   const a=key==='note'?p.notes:key==='question'?p.questions:c.notes,n=a.find(x=>x.id===num);
   return show(key==='note'?'Journal entry':key==='question'?'Question for my clinician':'Private visit note',privacy()+(key==='note'?field('title','Title',n?.title):'')+area('text',key==='question'?'What do you want to ask?':'Write a sample note',n?.text,true)+possibleDelete(n?.id,key),'Save privately');
  }
- if(key==='summary')return show('Visit summary',`<p>Choose what to include in a printable page. No entries are sent. Use sample text only.</p>${p.questions.map(q=>tick('q'+q.id,esc(q.text),true)).join('')}${p.checks[0]?tick('mood','Include my latest mood, energy and rest (no private note)'):''}`,'Print or save PDF');
+ if(key==='summary')return show('Visit summary',`<p>Choose what to include ${appMode?'on your screen.':'in a printable page.'} No entries are sent. Use sample text only.</p>${p.questions.map(q=>tick('q'+q.id,esc(q.text),true)).join('')}${p.checks[0]?tick('mood','Include my latest mood, energy and rest (no private note)'):''}`,appMode?'Show selected items':'Print or save PDF');
  if(key==='babySettings')return show('Baby profile',field('name','Nickname',S.baby,'text','required maxlength="26"')+field('date','Birth date (optional)',S.born,'date',`max="${today}"`)+audience('Shared between parents','village'),'Save profile');
  if(key==='log'||key==='editLog'){
    const entry=key==='editLog'?M.myLogs(S,self()).find(x=>x.id===num):null;
@@ -248,10 +266,11 @@ function openDialog(key,id,more,detail){
    return show(ev?'Edit event':visit?'Plan a doula visit':'New event',field('title','Title',ev?.title||(visit?'Doula visit':''))+(visit?`<input name="kind" type="hidden" value="Doula visit">${pro()?option('client','Family',S.clients.map((x,i)=>[i,x.name]).filter(x=>x[0]||S.doula),ev?.client??client):audience('Shared with your doula and co-parent. Confirm times directly.','calendar')}`:option('kind','Type',opts,ev?.kind))+
     `<div class="pair datepair">${field('date','Date',ev?.date||pickDay,'date')}${field('time','Time',ev?.time||'14:00','time')}</div>`+area('notes','Details (optional)',ev?.notes)+possibleDelete(ev?.id,key),'Save event');
  }
- if(key==='shift')return show('Plan a night shift',option('owner','Who will cover?',allParents(),partner())+field('date','Starts on',today,'date',`required min="${today}"`)+`<div class="pair">${field('start','Start','22:00','time')}${field('end','End','02:00','time')}</div>`+`<p>If the end is earlier than the start, the shift ends the next day. The other parent can accept or decline. Confirm in person when care changes.</p>`,'Save plan');
+ if(key==='shift')return show('Plan a night shift',option('owner','Who will cover?',allParents(),partner())+field('date','Starts on',today,'date',`required min="${today}"`)+`<div class="pair">${field('start','Start','22:00','time')}${field('end','End','02:00','time')}</div>`+`<p>An earlier end time means the next day. The other parent can accept or decline. Confirm in person when care changes.</p>`,'Save plan');
  if(key==='handoff'){
   const start=S.shifts.find(x=>x.id===num)?.status==='agreed';
-  return show(start?'Take over now?':'End this shift?',tick('sure',start?'I’ve checked in with the other adult in person and I am taking over now.':'We have confirmed in person who is responsible now.',false,true)+caution('A shift record alone never transfers care.'),start?'Confirm takeover':'Confirm end');
+  const recent=appMode&&!priv().hidden?PostMobile.handoff():''; 
+  return show(start?'Take over now?':'End this shift?',recent+tick('sure',start?'I’ve checked in with the other adult in person and I am taking over now.':'We have confirmed in person who is responsible now.',false,true)+caution('A shift record alone never transfers care.'),start?'Confirm takeover':'Confirm end');
  }
  if(key==='delete')return show('Remove this entry?',`<p>This removes the sample from every view where it appears.</p>`,'Remove entry');
  socialDialogs(key,id,more,detail);
@@ -272,22 +291,37 @@ function socialDialogs(key,id,more,detail){
   if(!people.length)return show('Who could help?',`<p>You can add a trusted helper or write a private reminder for later.</p>${act('invite','Add a helper','mainbtn')}${act('note','Keep a private note','soft')}${act('help','Find support')}`);
   return show('What would help?',`<p>Choose one need. You’ll review the words and the recipient before sharing.</p>`+list(Object.entries(M.asks).map(([t,[ico]],i)=>act('draft:'+i+':'+to,sym(ico,['lilac','peach','blue','green','gold','peach'][i])+t,'agendaItem')).join(''))+act('note','Keep a private note instead'));
  }
- if(key==='draft'||key==='backup'){
+ if(key==='shiftBackup'||key==='draft'||key==='backup'){
   const old=key==='backup'?S.requests.find(x=>x.id===num):null;
-  const options=people.filter(([u])=>u!==old?.to);
+  const shiftId=key==='shiftBackup'?num:old?.shift;
+  const shift=S.shifts.find(x=>x.id===shiftId);
+  if(shiftId&&(!shift||shift.owner===self()||!['canceled','declined'].includes(shift.status)))return finish('Check your shift plan first.');
+  const options=people.filter(([u])=>u!==old?.to&&u!==shift?.owner);
   if(!options.length)return show('No other helper yet',`<p>You can add another person or keep this for later.</p>${act('invite','Add a helper','mainbtn')}${act('note','Write a private reminder','soft')}`);
+  if(shift){
+   const start=shift.date+'T'+shift.start;
+   const whenToAsk=old?.date||start;
+   return show('Help with a night shift',`<p>Review the time and message. No one has been contacted. Agree in person before changing who is caring for your baby.</p>`+
+    option('recipient','Only share with',options,options[0][0])+field('date','When',whenToAsk>M.stamp()?whenToAsk:M.stamp(Date.now()+90*60000),'datetime-local',`required min="${M.stamp()}"`)+
+    area('message','Exact message',old?.message||'Could you come by to give me a break? Let’s confirm the details together.',true)+
+    audience('Only this request is shared. The shift and your personal notes stay private.')+'<p class="meta">No messages leave this demo.</p>','Share request','Review a backup');
+  }
   const title=old?.title||Object.keys(M.asks)[num];
   return show(title,option('recipient','Only share with',options,more||options[0][0])+field('date','When',old&&old.date>M.stamp()?old.date:M.stamp(Date.now()+90*60000),'datetime-local',`required min="${M.stamp()}"`)+area('message','Exact message',old?.message||M.asks[title][1],true)+audience('Only this request is shared. Your check-in and notes stay private.')+`<p class="meta">No messages leave this demo. Switch views to reply.</p>`,'Share request','Review request');
  }
  if(key==='request'){
   const r=M.viewers(S,self()).find(x=>x.id===num);if(!r)return;
   const mine=r.by===self(),prefix='answer:'+r.id+':';
-  const status=!mine&&['completed','missed'].includes(r.state)?'Closed':stateLabels[r.state];
+  const status=stateLabels[r.state];
   const button=(k,l,cls='soft')=>act(prefix+k,l,cls);
   let a='';
   if(mine&&r.state==='open')a=`<p>Nobody has agreed yet. Try the other view to respond.</p>${act('as:'+r.to,'View as '+name(r.to),'mainbtn')}${button('expiry','Simulate no reply')}${button('withdraw','Withdraw request','dangerlink')}`;
   if(mine&&r.state==='agreed')a=`<p>Agree in person before anyone takes over baby care.</p><h3>Later, did this help?</h3>${privacy()}<div class="actions">${button('received','Yes, it helped','mainbtn')}${button('missed','I still need help')}</div>${button('withdraw','Cancel plan','dangerlink')}`;
-  if(mine&&['expired','missed','declined','canceled'].includes(r.state))a=`<p>No backup has been asked. Choose another person or keep a reminder.</p>${act('backup:'+r.id,'Review a backup','mainbtn')}${act('note','Keep a private note','soft')}`;
+  if(mine&&['expired','missed','declined','canceled','withdrawn'].includes(r.state)){
+   const next=S.requests.find(x=>x.by===self()&&x.previous===r.id);
+   a=next?act('request:'+next.id,'View backup request','mainbtn'):
+    `<p>No backup has been asked. Choose another person or keep a reminder.</p>${act('backup:'+r.id,'Review a backup','mainbtn')}${act('note','Keep a private note','soft')}`;
+  }
   if(!mine&&r.state==='open')a=`<p>Confirm directly before taking over child care.</p>${button('accept','I can help','mainbtn')}${button('decline','I can’t today')}`;
   if(!mine&&r.state==='agreed')a=button('cancel','I need to cancel','dangerlink');
   return show(esc(r.title),`<p>${when(r.date)} · ${mine?'To '+name(r.to):'From '+name(r.by)}</p>${addText(r.message)}`+a,'',status);
@@ -310,9 +344,11 @@ function socialDialogs(key,id,more,detail){
 const templates={'A plan for tonight':'What would help most this evening? Pick one person to ask and agree on a backup together.','First week at home':'Agree on visitor preferences and one quiet window. Write down any questions for your care team.','Returning to work':'Pick a weekday to practice the morning routine. Decide who can cover a last-minute change.','Conversation starter':'When did you feel most supported this week? What could be simpler at the next visit?'};
 function switchUser(key){
  if(!M.allowed(S,key))return;
+ if(appMode)PostMobile.enter();
  S.active=key;client=S.doula?0:1;setPage('today');say('Viewing as '+me().name+' · '+me().title);
 }
 function changeState(k,id,more,detail){
+ if(appMode && PostMobile.handle(k,id))return;
  const n=Number(id);
  switch(k){
  case 'nav':return setPage(id,more);
@@ -345,7 +381,12 @@ function reset(s){photos.forEach(url=>URL.revokeObjectURL(url));photos.clear();S
 function printable(form){
  const p=priv(),questions=p.questions.filter(x=>form['q'+x.id]),last=p.checks[0];
  if(!questions.length&&!form.mood)return stopSubmit('Select at least one item.');
- $('#print').innerHTML=`<h1>My appointment questions</h1><p>${name(self())} · ${datestr()} · PostApp sample</p>${form.mood?`<p>${moods[last.mood]} · Energy ${esc(last.energy)} · Rest ${esc(last.sleep)}</p>`:''}<ol>${questions.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ol>`;
+ const content=`<h1>My appointment questions</h1><p>${name(self())} · ${datestr()} · PostApp sample</p>${form.mood?`<p>${moods[last.mood]} · Energy ${esc(last.energy)} · Rest ${esc(last.sleep)}</p>`:''}<ol>${questions.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ol>`;
+ if(appMode){
+   modalState=null;
+   return show('Visit summary',content+act('summary','Change selection','outline')+act('close','Done','mainbtn'),'','Selected details only');
+ }
+ $('#print').innerHTML=content;
  closeSheet();window.print();
 }
 function submit(data){
@@ -363,6 +404,7 @@ function submit(data){
  case 'reset':return reset(M.create());
  case 'prefs':me().name=data.name;me().title=title;p.path=data.path;p.hidden=!!data.hide;night=!!data.night;S.clients[0].name=M.family(S);break;
  case 'check':M.checkin(S,{mood:Number(data.mood),energy:data.energy,sleep:data.sleep,need:data.need,note:data.note},!!data.share);return finish(data.share?'Mood and need shared for today':'Check-in saved privately');
+ case 'well':write(p.care,{title,text,time:M.stamp()},true);break;
  case 'note':write(p.notes,{title,text,time:M.stamp()},true);break;
  case 'question':write(p.questions,{text,time:M.stamp()},true);break;
  case 'proNote':write(c.notes,{text,time:M.stamp()},true);break;
@@ -392,7 +434,7 @@ function submit(data){
  case 'event':{
   const e={title,notes:data.notes,date:data.date,time:data.time,kind:data.kind,client:Number(data.client||0)};
   write(S.events,e,true);pickDay=e.date;
-  if(page!=='us'&&page!=='calendar'&&e.date!==M.day())setPage(pro()?'calendar':'us','plan');
+  if((page!=='us'&&page!=='calendar'&&e.date!==M.day())||(page==='us'&&sub!=='plan'))setPage(pro()?'calendar':'us','plan');
   pickDay=e.date;break;
  }
  case 'shift':{
@@ -409,7 +451,7 @@ function submit(data){
   break;
  }
  case 'delete':{
-  const arrays={check:p?.checks,question:p?.questions,note:p?.notes,proNote:c.notes,log:parent()&&p.pumps.some(x=>x.id===+more)?p.pumps:S.activity,memory:S.memories,task:S.tasks,event:S.events};
+  const arrays={well:p?.care,check:p?.checks,question:p?.questions,note:p?.notes,proNote:c.notes,log:parent()&&p.pumps.some(x=>x.id===+more)?p.pumps:S.activity,memory:S.memories,task:S.tasks,event:S.events};
   const arr=arrays[id],i=arr.findIndex(x=>x.id===Number(more));if(i<0)return finish('');
   if(id==='check'&&i===0)p.share=null;
   if(arr[i].photo){URL.revokeObjectURL(arr[i].photo);photos.delete(arr[i].photo)}arr.splice(i,1);return finish('Entry removed');
@@ -419,10 +461,12 @@ function submit(data){
  case 'connectDoula':S.doula=true;S.people.d.name=data.name;S.clients[0]={name:M.family(S),phase:'Postpartum',notes:[],plan:[],invoices:[],messages:[],package:''};break;
  case 'disconnect':M.disconnect(S,id);break;
  case 'visitors':S.visits=data.visits;S.visibleTo=Object.keys(S.people).filter(k=>k.startsWith('h')&&data['see'+k]);break;
- case 'draft':case 'backup':{
-   const title=key==='draft'?Object.keys(M.asks)[n]:old(S.requests).title;
+ case 'draft':case 'backup':case 'shiftBackup':{
+   const previous=key==='backup'?old(S.requests):null;
+   const shift=key==='shiftBackup'?n:previous?.shift;
+   const title=shift?'Help with a night shift':previous?.title||Object.keys(M.asks)[n];
    if(data.date<M.stamp())return fail('Choose a time that has not passed.');
-   const r=M.addRequest(S,{to:data.recipient,title,message:data.message,date:data.date});
+   const r=M.addRequest(S,{to:data.recipient,title,message:data.message,date:data.date,shift,previous:previous?.id});
    if(!r)return fail('Choose a connected person.');
    render();return openDialog('request',String(r.id));
  }
@@ -449,6 +493,18 @@ window.addEventListener('afterprint',()=>{$('#print').innerHTML=''});
 window.addEventListener('focus',()=>{if(!sheet.open)render()});
 // Entry points for the local screen gallery. URL fragments never contain entry data.
 switch(window.location.hash){
+ case '#mom':break;
+ case '#backup':S.shifts[0].status='declined';page='us';sub='shifts';break;
+ case '#handoff':S.active='b';night=true;page='us';sub='shifts';break;
+ case '#memories':page='baby';sub='memories';break;
+ case '#schedule':S.active='d';page='calendar';break;
+ case '#recap':S.active='d';page='village';break;
+ case '#private':page='me';sub='check';break;
+ case '#together':page='us';sub='connect';break;
+ case '#clients':S.active='d';page='today';break;
+ case '#practice':S.active='d';page='work';break;
+ case '#messages':S.active='d';page='chat';break;
+ case '#dad':S.active='b';break;
  case '#father':S.active='b';night=true;page='us';sub='shifts';break;
  case '#doula':S.active='d';page='village';break;
  case '#helper':S.active='h';page='hands';break;
@@ -457,3 +513,12 @@ switch(window.location.hash){
  case '#village':page='village';sub='circle';break;
 }
 render();
+
+if(window.location.hash==='#setup')openDialog('setup');
+if(window.location.hash==='#check')openDialog('check','3');
+if(window.location.hash==='#ask')openDialog('draft','0','b');
+if(window.location.hash==='#visit')openDialog('chat','0');
+if(window.location.hash==='#help')openDialog('help');
+if(window.location.hash==='#handoff')openDialog('handoff','40');
+if(window.location.hash==='#recap')openDialog('plan');
+if(window.location.hash==='#backup')openDialog('shiftBackup','40');

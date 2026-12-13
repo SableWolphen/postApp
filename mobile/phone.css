@@ -1,0 +1,33 @@
+#main,.foot{width:92%}#main{padding:20px 0}.topbar{min-height:62px;padding:0 4%}
+ .controls{gap:3px}.userlabel small{display:none}.userlabel{font-size:.85rem;max-width:48px}.urgent span{display:none}.switch{padding-left:8px;gap:4px}
+ .urgent{justify-content:center;width:39px}.urgent .icon{width:22px;height:22px}
+ .switch .avatar{width:34px;height:34px}.brand{font-size:1.55rem;gap:4px}.brand img{width:30px}
+ .intro{gap:10px;margin-bottom:18px;align-items:flex-start;flex-direction:column}
+ .intro .actions{max-width:100%}.intro .mainbtn,.intro .outline{font-size:.92rem;min-height:42px;padding:10px 14px}
+ .intro p{margin-top:4px;font-size:.96rem}.eyebrow{font-size:.82rem;margin-bottom:7px}
+ h1{font-size:clamp(1.72rem,7.2vw,2.35rem)}h2{font-size:1.34rem}
+ .stack,.grid{gap:15px}
+ .card{padding:16px;gap:13px}
+ .hero{display:block;padding:19px 16px 14px;min-height:auto}
+ .hero>img{width:38%;height:104px;object-fit:contain;top:5px;bottom:auto;right:0;object-position:bottom right;mask-image:linear-gradient(0deg,transparent,#000 12%)}
+ .hero:after{bottom:49%;right:-10%;width:55%}
+ .hero h2{font-size:1.65rem;width:63%;min-height:60px}
+ .hero .mini{font-size:.75rem}
+ .herotext{width:100%;gap:9px}
+ .faces{gap:4px;max-width:100%}.face{width:43px}
+ .feeling{font-size:.85rem;gap:3px}
+ .subtle{font-size:.82rem;justify-content:center}
+ .quick{gap:5px}.quickbtn{padding:5px 0 4px;border-color:transparent;gap:3px}.quickbtn strong{font-size:.9rem}.quickbtn small{font-size:.76rem}.quickbtn .tile{width:44px;height:44px}
+ .tile{width:38px;height:38px}
+ .endcol{font-size:.80rem;flex-direction:column;gap:0}.row,.agendaItem{gap:9px}
+ .row strong,.agendaItem strong{font-size:.94rem}
+ .tabs{margin:0 0 16px;gap:5px}.tab,.card .tab{font-size:.87rem;padding:8px 11px}.tab{flex:1}.card .tab{flex:0 1 auto}
+ .week{gap:3px}.week button{border-radius:10px}
+ .week button span{font-size:.76rem}
+ .foot{padding:15px 0 5px}
+ dialog{margin:auto 0 0;width:100%;max-width:100%;max-height:92dvh;border-radius:24px 24px 0 0;border:0}
+ .sheethead{padding:16px 18px}.fields{padding:18px}.formfoot{padding:12px 18px calc(15px + env(safe-area-inset-bottom))}
+ .fields>.actions,.fields>.mainbtn,.fields>.lightbutton{flex-shrink:0}
+ .pair{gap:10px}.datepair{grid-template-columns:1.2fr 1fr}
+ .field :is(select,input,textarea){padding-left:9px}
+@media(max-width:370px){.userlabel{display:none}.hero h2{font-size:1.45rem}.hero>img{height:90px}.feeling{font-size:.8rem}.quickbtn small{font-size:.75rem}.card{padding:14px}.navitem{font-size:.77rem}.week button span{font-size:.75rem}.flag{font-size:.75rem;padding:5px 7px}.pair{grid-template-columns:1fr}}
